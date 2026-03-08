@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Realistic Deadlock Simulation</title>
+
+<style>
+body {
+    text-align: center;
+    font-family: Arial;
+    background: #eaeaea;
+}
+
+h2 {
+    margin-top: 10px;
+}
+
+/* Bigger road */
+.road {
+    position: relative;
+    width: 600px;
+    height: 600px;
+    margin: 30px auto;
+    background: #2f2f2f;
+    border-radius: 10px;
+}
+
+/* Roads */
+.vertical {
+    position: absolute;
+    width: 180px;
+    height: 100%;
+    left: 210px;
+    background: #3b3b3b;
+}
+
+.horizontal {
+    position: absolute;
+    height: 180px;
+    width: 100%;
+    top: 210px;
+    background: #3b3b3b;
+}
+
+/* Lane markings */
+.line {
+    position: absolute;
+    background: white;
+}
+
+.v-line {
+    width: 6px;
+    height: 100%;
+    left: 297px;
+}
+
+.h-line {
+    height: 6px;
+    width: 100%;
+    top: 297px;
+}
+
+/* Zebra crossing */
+.crossing {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    top: 210px;
+    left: 210px;
+    background: repeating-linear-gradient(
+        90deg,
+        white,
+        white 10px,
+        transparent 10px,
+        transparent 20px
+    );
+    opacity: 0.2;
+}
+
+/* Cars */
+.car {
+    position: absolute;
+    width: 80px;
+    transition: all 1.2s ease;
+}
+
+/* Directions */
+.A { top: 0; left: 260px; transform: rotate(180deg); }
+.B { bottom: 0; left: 260px; }
+.C { top: 260px; right: 0; transform: rotate(270deg); }
+.D { top: 260px; left: 0; transform: rotate(90deg); }
+
+/* Traffic light */
+.signal-box {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+.light {
+    width: 20px;
+    height: 20px;
+    margin: 5px;
+    border-radius: 50%;
+    background: gray;
+}
+
+.red { background: red; }
+.green { background: lime; }
+
+/* Buttons */
+button {
+    padding: 10px 15px;
+    margin: 5px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🚦 Realistic Traffic Deadlock Simulation</h2>
+
+<div class="road">
+
+    <div class="vertical"></div>
+    <div class="horizontal"></div>
+
+    <div class="line v-line"></div>
+    <div class="line h-line"></div>
+
+    <div class="crossing"></div>
+
+    <!-- Traffic Signal -->
+    <div class="signal-box">
+        <div id="red" class="light"></div>
+        <div id="green" class="light green"></div>
+    </div>
+
+    <!-- Cars -->
+    <img id="A" class="car A" src="https://cdn-icons-png.flaticon.com/512/743/743922.png">
+    <img id="B" class="car B" src="https://cdn-icons-png.flaticon.com/512/743/743922.png">
+    <img id="C" class="car C" src="https://cdn-icons-png.flaticon.com/512/743/743922.png">
+    <img id="D" class="car D" src="https://cdn-icons-png.flaticon.com/512/743/743922.png">
+
+</div>
+
+<button onclick="nextStep()">Next Step</button>
+<button onclick="autoPlay()">Auto Play</button>
+<button onclick="reset()">Reset</button>
+
+<p id="status"><b>Click Next Step</b></p>
+
+<!-- Sounds -->
+<audio id="horn" src="https://www.soundjay.com/transportation/car-horn-1.mp3"></audio>
+
+<script>
+let step = 0;
+let interval;
+
+function nextStep() {
+    step++;
+
+    switch(step) {
+
+        case 1:
+            status("Car A enters intersection");
+            move("A", "top", "220px");
+            break;
+
+        case 2:
+            status("Car B enters intersection");
+            move("B", "bottom", "220px");
+            break;
+
+        case 3:
+            status("Car C enters intersection");
+            move("C", "right", "220px");
+            break;
+
+        case 4:
+            status("Car D enters intersection");
+            move("D", "left", "220px");
+            break;
+
+        case 5:
+            status("All cars waiting → HOLD & WAIT");
+            setSignal("red");
+            break;
+
+        case 6:
+            status("DEADLOCK 🚫 (Circular Wait)");
+            document.getElementById("horn").play();
+            break;
+
+        case 7:
+            status("Recovery → Car A moves back");
+            move("A", "top", "0px");
+            break;
+
+        case 8:
+            status("Traffic cleared ✅");
+            setSignal("green");
+            move("B", "bottom", "500px");
+            move("C", "right", "500px");
+            move("D", "left", "500px");
+            break;
+
+        default:
+            status("Simulation Complete");
+            clearInterval(interval);
+    }
+}
+
+function move(id, dir, val) {
+    document.getElementById(id).style[dir] = val;
+}
+
+function status(msg) {
+    document.getElementById("status").innerText = msg;
+}
+
+function setSignal(color) {
+    document.getElementById("red").classList.remove("red");
+    document.getElementById("green").classList.remove("green");
+
+    if(color === "red") document.getElementById("red").classList.add("red");
+    else document.getElementById("green").classList.add("green");
+}
+
+function autoPlay() {
+    clearInterval(interval);
+    interval = setInterval(nextStep, 2000);
+}
+
+function reset() {
+    step = 0;
+    clearInterval(interval);
+
+    move("A","top","0");
+    move("B","bottom","0");
+    move("C","right","0");
+    move("D","left","0");
+
+    setSignal("green");
+    status("Reset done");
+}
+</script>
+
+</body>
+</html>
